@@ -1,0 +1,68 @@
+{
+  "status": "stopped_at_user_request_return_to_mmqa",
+  "user_scope": "Two complementary evidence sources are acceptable; three indispensable libraries are not required.",
+  "criterion": "Identify question-relevant facts contributed by at least two libraries. A two-library sufficient witness does not prove either library is indispensable; retain and test single-library alternatives.",
+  "primary_candidates": [
+    {
+      "qid": "CollaborationForce:7",
+      "libraries": [
+        "meetings",
+        "prs"
+      ],
+      "reason": "Meeting supplies feature-to-task mapping; PR supplies identity and review state. Slack repeats review discussion.",
+      "necessity_status": "complementary_support_witness_found_single_library_alternatives_not_exhaustively_ruled_out"
+    },
+    {
+      "qid": "CollaborationForce:8",
+      "libraries": [
+        "meetings",
+        "prs"
+      ],
+      "reason": "All four annotated PR links have explicit APPROVED reviews; meetings bind caching, batching, error handling and configuration to the requested feature.",
+      "necessity_status": "complementary_support_witness_found_single_library_alternatives_not_exhaustively_ruled_out"
+    },
+    {
+      "qid": "FeedbackForce:7",
+      "libraries": [
+        "meetings",
+        "prs"
+      ],
+      "reason": "Meetings bind both tasks to compliance; the two PRs cover all four annotated answer bullets and implementation status.",
+      "necessity_status": "complementary_support_witness_found_single_library_alternatives_not_exhaustively_ruled_out"
+    }
+  ],
+  "secondary_candidate": {
+    "qid": "MonitorForce:4",
+    "reason": "Slack and meeting reviewers are complementary; explicit author evidence comes from a document and has a possible Slack substitute. Resolve target-document/product naming mismatch and author treatment before use."
+  },
+  "not_primary": [
+    {
+      "qid": "ContentForce:12",
+      "reason": "Positive one-library PR support witness."
+    },
+    {
+      "qid": "MonitorForce:12",
+      "reason": "Second library mainly resolves product alias; shared product metadata may remove this need."
+    },
+    {
+      "qid": "CollaborationForce:3",
+      "reason": "Ambiguous speaker identity."
+    },
+    {
+      "qid": "TrendForce:18",
+      "reason": "Negative implementation claim lacks verified time/scope boundary."
+    }
+  ],
+  "next_checks": [
+    "Freeze existing ordinary within-library rankings; do not rank using gold facts.",
+    "Locate supporting facts in each ranking, including acceptable alternative evidence.",
+    "Compare fixed splits with label-aware allocation bounds under the same candidate budget.",
+    "Include single-library controls; report repeated-product/question-template dependence."
+  ],
+  "source_review": "outputs/herb-three-library-screen-20261125/case-reviews.json",
+  "limits": [
+    "Three primary questions span only two products and are exposed development cases.",
+    "No new model calls, rankings, coverage improvements or answer accuracy measured."
+  ],
+  "stop_reason": "User prefers focusing on original questions because the candidate set is too small."
+}

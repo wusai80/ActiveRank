@@ -1,0 +1,15 @@
+{
+  "base_url": "https://api.deepseek.com",
+  "api_key_env": "DEEPSEEK_API_KEY",
+  "planner": {"model": "deepseek-flash", "input_usd_per_million": 0.3, "cached_input_usd_per_million": 0.006, "output_usd_per_million": 1.2},
+  "reader": {"model": "deepseek-flash", "input_usd_per_million": 0.3, "cached_input_usd_per_million": 0.006, "output_usd_per_million": 1.2},
+  "answer": {"model": "deepseek-flash", "input_usd_per_million": 0.3, "cached_input_usd_per_million": 0.006, "output_usd_per_million": 1.2},
+  "max_input_tokens": 65536,
+  "max_output_tokens": 8192,
+  "image_token_bound": 1024,
+  "timeout_seconds": 60,
+  "request_options": {"thinking": {"type": "disabled"}},
+  "rate_basis": "Peak-price upper bound, verified 2026-11-11; not an invoice. Off-peak is half.",
+  "pricing_source": "https://api-docs.deepseek.com/quick_start/pricing/",
+  "vision_source": "https://api-docs.deepseek.com/guides/vision/"
+}

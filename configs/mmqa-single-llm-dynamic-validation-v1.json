@@ -1,0 +1,52 @@
+{
+  "status": "implemented_ready_for_structural_gate",
+  "objective": "Test whether observed-evidence feedback improves per-source prefix budget allocation using one LLM throughout.",
+  "single_model": {
+    "service": "Cursor CLI",
+    "model": "grok-4.7-medium-fast",
+    "reason": "Reuse the latest pure-Grok needs and initial decisions without mixed-model inputs. This experiment-specific choice does not change the saved preferred Kimi backend.",
+    "mixed_model_arms": false,
+    "automatic_fallback": false
+  },
+  "latest_audit": {
+    "source": "outputs/mmqa-grok-paired35-b12-20261122",
+    "planner": "activeprobe/conditioned_bound_prefix_plan.py",
+    "function": "plan_static",
+    "observed_state_changed": false,
+    "meaning": "Latest35 comparison evaluated static forecast planning, not online feedback. Earlier small dynamic pilots exist but do not establish effectiveness on this pool."
+  },
+  "paired_arms": {
+    "static": "Freeze final source quotas from the shared initial pure-Grok decision; execute that plan without observing-and-replanning.",
+    "dynamic": "Execute the next2 raw records in the existing plan action order, possibly across sources; read the resulting prefixes and update with the same Grok. Replan unspent budget with the unchanged head. Repeat until sufficient or cap12. Final cap batch is selected/materialized without another decision call."
+  },
+  "controls": {
+    "questions": "Same35 exploratory questions; retain all35 primary denominator, report common-valid paired subset separately. Existing needs failures are not repaired or resampled.",
+    "budget": 12,
+    "initial_prefixes": {
+      "text": 2,
+      "image": 2
+    },
+    "queues": "Same frozen BM25/CLIP rankings",
+    "shared_inputs": "Same original question, frozen needs, common table and cheap metadata access. No labels supplied to model.",
+    "algorithm": "Same scoring/head in both arms; no simultaneous tail-feature, rank, weight-rule, query-rewriting or endpoint redesign. Fresh online LLM state/parameters may update from actual new evidence.",
+    "spent_budget": "All actually read raw candidate records are irrevocable; no skipping or refunding prefixes. Budget is a cap; stopping allowed.",
+    "forecast": "Forecast coverage must never be treated as observed support; refresh from actual evidence each round.",
+    "initial_stop": "Shared initial stop is honored in both arms; cannot rescue it by giving only dynamic extra evidence.",
+    "cost": "Track unique raw records, metadata/preview exposures, model calls and reported tokens separately.",
+    "no_new_calls_this_update": false,
+    "batch_execution": "Flatten planned actions in order; consume2 records per feedback batch. Never jump directly to a later bound-title endpoint. At most3 updates per continuing case."
+  },
+  "primary_metrics": [
+    "Paired annotated-support coverage wins/losses at the same maximum raw-evidence budget",
+    "Actual selected record count alongside coverage; stopping savings never reported without coverage outcome"
+  ],
+  "diagnostics": [
+    "Which unmet requirement new evidence changed",
+    "Whether remaining source quotas changed and why",
+    "Missed feasible evidence vs budget-unreachable evidence, audit only",
+    "Early stopping errors and possible alternative evidence",
+    "Forecast saturation and fallback before and after actual evidence updates"
+  ],
+  "interpretation": "Do not require a quota change as success. If benefit appears, an additional same-model same-old-evidence reconsideration control can distinguish new-information effects from extra deliberation. This exposed35 pool is diagnostic, not a fresh holdout.",
+  "next_implementation": "Implemented in activeprobe/observed_budget_loop.py and scripts/mmqa_single_grok_dynamic35.py; 27 focused tests passed. First2 continuing queries are a structural gate, followed by the same35 exploratory comparison."
+}

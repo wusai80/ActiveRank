@@ -1,0 +1,14 @@
+{
+  "version": "evidence-gated-v1",
+  "module": "activeprobe.evidence_gated_budget.gate_update",
+  "base_planner": "activeprobe.conditioned_bound_prefix_plan.plan_static",
+  "new_model_calls_for_gate": 0,
+  "require_new_observed_citation_for_state_change": true,
+  "protect_previously_planned_semantic_endpoints": true,
+  "rank_only_endpoints_are_not_protected": true,
+  "on_rejected_update": "execute_previous_valid_plan_to_completion_without_further_feedback",
+  "hypothesis_rejection": "explicit_new_citation_and_reason_required",
+  "semantic_truth_verified": false,
+  "experiment_status": "posthoc_archived_prefix_replay_candidate",
+  "frozen_existing_experiments_modified": false
+}

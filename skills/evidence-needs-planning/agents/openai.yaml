@@ -1,0 +1,4 @@
+interface:
+  display_name: "Evidence Needs Planning"
+  short_description: "Plan evidence needs before retrieval budget allocation"
+  default_prompt: "Use $evidence-needs-planning to identify the evidence this question needs before assigning source budgets."

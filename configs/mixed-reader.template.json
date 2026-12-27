@@ -1,0 +1,55 @@
+{
+  "base_url": "https://api.deepseek.com",
+  "api_key_env": "DEEPSEEK_API_KEY",
+  "planner": {
+    "model": "deepseek-flash",
+    "input_usd_per_million": 0.3,
+    "cached_input_usd_per_million": 0.006,
+    "output_usd_per_million": 1.2
+  },
+  "reader": {
+    "base_url": "https://replace-provider.invalid/v1",
+    "api_key_env": "VISION_API_KEY",
+    "model": "REPLACE_WITH_VERIFIED_MODEL",
+    "input_usd_per_million": null,
+    "cached_input_usd_per_million": null,
+    "output_usd_per_million": null,
+    "max_input_tokens": 65536,
+    "max_output_tokens": 8192,
+    "image_token_bound": null,
+    "image_detail": "high",
+    "output_token_parameter": "max_tokens",
+    "temperature": 0,
+    "request_options": {},
+    "timeout_seconds": 60
+  },
+  "answer": {
+    "base_url": "https://replace-provider.invalid/v1",
+    "api_key_env": "VISION_API_KEY",
+    "model": "REPLACE_WITH_VERIFIED_MODEL",
+    "input_usd_per_million": null,
+    "cached_input_usd_per_million": null,
+    "output_usd_per_million": null,
+    "max_input_tokens": 65536,
+    "max_output_tokens": 8192,
+    "image_token_bound": null,
+    "image_detail": "high",
+    "output_token_parameter": "max_tokens",
+    "temperature": 0,
+    "request_options": {},
+    "timeout_seconds": 60
+  },
+  "max_input_tokens": 65536,
+  "max_output_tokens": 8192,
+  "image_token_bound": 1024,
+  "timeout_seconds": 60,
+  "request_options": {
+    "thinking": {
+      "type": "disabled"
+    }
+  },
+  "rate_basis": "Planner uses verified DeepSeek peak ceiling; reader/answer prices MUST be supplied.",
+  "pricing_source": "https://api-docs.deepseek.com/quick_start/pricing/",
+  "vision_source": "https://api-docs.deepseek.com/guides/vision/",
+  "description": "TEMPLATE ONLY: retain DeepSeek planner; fill a verified visual reader and answer provider before running."
+}

@@ -1,0 +1,12 @@
+{
+  "version": "evidence-event-feedback-v1",
+  "status": "offline_scheduler_candidate_not_deployed",
+  "max_feedback_calls": 2,
+  "minimum_new_paid": 2,
+  "minimum_remaining_paid": 2,
+  "fallback_spend_fraction": 0.6666666666666666,
+  "triggers": "A newly selected paid record has a previously unseen title in that source and a frozen-need-enabled table/question/cross-source/native-binding cue. Cues route attention; they never establish semantic support.",
+  "fallback": "If no cue arrives, review after at most two thirds of the currently remaining budget is spent; preserve at least two paid slots for subsequent action. Do not call after the current plan completes.",
+  "unchanged": "Source rankings, ordinary filters, semantic requirements, v4 allocation scores and source reserves remain unchanged. Every selected read remains charged; free skips never trigger a call.",
+  "qualification": "Chosen after diagnosing exposed Q25; no query IDs, support labels or handpicked ranks in the scheduler. Offline schedules do not imply new dynamic outcomes."
+}

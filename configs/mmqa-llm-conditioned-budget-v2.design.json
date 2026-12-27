@@ -1,0 +1,133 @@
+{
+  "name": "llm_conditioned_prefix_budget_v2",
+  "status": "design_only_not_activated_or_evaluated",
+  "objective": "用LLM提供的问题相关语义参数，驱动一个小型效用模型分配多个有序来源的前缀预算；评价对象是一段前缀对未满足需求的贡献。",
+  "comparison_invariants": {
+    "source_rankings": "outputs/mmqa-active-fusion-20261119/rankings.json",
+    "initial_raw_prefixes": {"text": 2, "image": 2},
+    "raw_evidence_cap": 8,
+    "common_context": "沿用固定C01，不修改读者契约。",
+    "metadata": "沿用native_title_preview_v1：每源前8个原生标题等线索；不计原始证据槽位，单独记曝光量和token。",
+    "prefix_rule": "访问rank k必须支付从当前深度到k的所有中间记录，不能跳读。",
+    "first_ablation_needs": "保持已有冻结需求内容；增加参数与需求状态映射，不借本次权重实验顺便改写需求、查询、读者或排序。需求本身的问题单独记录。",
+    "reader_inputs": "仅已支付预算的原始证据与C01；不传预测覆盖、元数据或LLM需求备注。"
+  },
+  "state": {
+    "observed_prefix_depths": "每源已读深度k_m，程序维护。",
+    "remaining_raw_budget": "B减去所有来源已读条数，程序维护。",
+    "needs": "已有必要需求，均保留；已知范围和纯计算不自动生成检索任务。",
+    "hypotheses": "候选实体及解释分别记账，不能把不同实体的证据拼成一个完整答案。",
+    "observed_support": "每个候选解释内，各需求为open/supported/conflicted/given/compute，支持和冲突需引用已读原始记录。",
+    "routing_forecast": "与实际支持状态分开存储的候选前缀增益估计；读前预测不得使需求变成supported。",
+    "feedback": "已读新材料对需求的变化；无关反馈触发重新比较，不直接宣判整个来源尾部无用。"
+  },
+  "llm_parameters": {
+    "source_need_affinity": {
+      "meaning": "A[h,r,m]：来源m为候选解释h中的需求r提供所需证据的适合程度，而非尾部命中概率。",
+      "representation": "不适合/可辅助/直接适合三个有序等级，映射值由独立校准确定；无理由不得将来源硬排除。",
+      "constraint": "源间不要求总和为1；多个模态可同时适合。同一需求的证据可以来自任一适合来源。"
+    },
+    "cue_bindings": {
+      "meaning": "把需求绑定到已见问题、C01字段、可见候选实体以及允许的元数据匹配类型，供普通程序计算特征。",
+      "constraint": "绑定需有可见材料依据。未读标题只能提出候选，不能证明人物发色、乐器数量或关系。禁止为每张图生成临时效用分。"
+    },
+    "joint_requirements": {
+      "meaning": "说明哪些需求必须在同一实体/解释下联合成立，以及哪些已有证据可与新模态互补。",
+      "constraint": "推理依赖不自动变成读取顺序；未知乐队身份不禁止先检查候选照片。"
+    },
+    "observed_state_update": "每批实际读取后更新需求状态和候选绑定。不能靠低成本标题判断新图是否满足视觉需求。",
+    "not_generated": ["官方支持标签", "正确答案", "真实尾部概率", "任意全局文本/图像偏好", "已确定的完整预算组合"]
+  },
+  "small_model": {
+    "initial_model_family": "共享参数的线性或逻辑回归式增益头；先使用少量可解释参数，不训练大型重排器。",
+    "global_parameters": "普通特征系数、来源尺度校准、覆盖/瓶颈混合系数alpha、探索系数eta；由独立校准确定，不由当前16题的正确答案反推最优值。",
+    "features_per_need_and_action": [
+      "原有单源need-query排序的相对名次/亲和度；保留来源身份，不直接比较BM25与CLIP原始值",
+      "前缀内标题与可见问题/表格/已见候选的匹配，按LLM cue_bindings关联需求",
+      "与已读另一模态的同实体连接；同名可表示互补，不默认视为重复",
+      "有相关性线索的新增候选实体；单纯标题陌生不能获得高新信息分",
+      "前缀内重复线索与已有信息的饱和程度；多个相似弱线索不能无限累加",
+      "该需求最近已读反馈、当前已读深度、动作长度和剩余预算"
+    ],
+    "gain_output": "g_phi(h,r,a|state,LLM_parameters) in [0,1]，预测该前缀对需求的增益代理；未独立校准前不能解释成成功概率或香农信息量。",
+    "semantic_limits": "标题与检索特征不能直接预知未读图像的视觉属性；模型必须保留未知，不把无匹配当成确定无价值。",
+    "uncertainty": "若训练数据支持，可用校准区间或小型模型集成估计；未校准阶段不能由LLM随口提供置信区间。"
+  },
+  "utility": {
+    "required_needs": "每个候选解释内所有尚需取证的必要需求均计入，默认等权；已知范围与纯计算不作为额外取证收益。",
+    "candidate_local_potential": "F_h(z)=alpha*mean_r(z[h,r])+(1-alpha)*min_r(z[h,r]), 0<alpha<1。",
+    "meaning": "均值项允许逐步补缺；最小值项奖励消除关键瓶颈，避免许多重复事实抵消一个仍缺的必要条件。F是效用函数，不是联合成功概率。",
+    "forecast": "z'_a[h,r]=min(1,z_observed[h,r]+g_phi(h,r,a))；实际supported记1，open/conflicted不记为已满足。计算预测不能改写实际状态。",
+    "hypothesis_aggregation": "对保留的候选解释使用固定、归一化权重聚合增益；默认等权。各解释内部算F后再聚合，不跨解释拼接支持。最终停止另行检查答案歧义。",
+    "action_score": "score(a)=(estimated_delta_F(a)+eta*uncertainty(a))/raw_prefix_cost(a)。",
+    "uncalibrated_mode": "没有可靠不确定性估计时不使用虚构的uncertainty数值；采用预先声明的小额探索动作，单独记账并做消融。",
+    "cost": "首轮对照保持每条原始证据成本1及总上限8；图像/文本实际token单列，暂不混入新成本目标。后续可单独测试token定价版本。"
+  },
+  "actions": {
+    "type": "extend(source, end_rank)，一次计划读取该源从当前深度到end_rank的连续前缀。",
+    "bounded_candidates_per_source": [
+      "下一条，保留基本探索能力",
+      "最近的、与未满足需求存在允许元数据线索关联的端点",
+      "另一个带来不同候选或跨模态连接的可达端点；同类端点保留最近者"
+    ],
+    "maximum_candidates_per_source": 3,
+    "visibility": "端点只能由在线可见标题、固定排序、需求状态和普通特征产生，不能用官方支持位置。",
+    "feasibility": "过滤累计成本超过剩余预算的动作，合并重复端点。至少保留可行的下一条探索动作。",
+    "selection": "只比较有限的一源扩展动作，不穷举所有来源的最终预算组合。",
+    "commitment": "选择跨多条前缀的动作时，保留到达端点所需的预算；不能把中间无关项当作已经证明端点无用。",
+    "limitation": "有界动作集合和局部选择不保证全局最优；没有元数据或统计线索时，也不保证发现第5张或更深的关键证据。"
+  },
+  "execution": [
+    "沿用初始2+2原始证据、C01和有界元数据。",
+    "LLM输出需求状态、来源适合程度、线索绑定及候选间的联合约束。",
+    "普通程序生成每源最多3个可达前缀动作；小模型预测增益并选择动作。",
+    "按选中的前缀端点批量读入原始记录，所有中间记录计费；一次LLM更新覆盖这批实际文本/图像。",
+    "用实际观察更新需求状态后重新评分；预测覆盖不得代替视觉读取或关系验证。",
+    "满足停止条件或耗尽预算后，把最终原始前缀和C01交给不变的严格读者。"
+  ],
+  "stop_policy": {
+    "sufficient": "必要条件均由实际证据支持/题给范围满足，且保留的解释不会导致不同答案，交给读者验证。",
+    "exhausted": "原始预算或可用队列耗尽，允许读者报告不足。",
+    "low_expected_gain": "第一版禁用；只有独立校准表明所有可行动作的增益上界都低于事先固定成本阈值时，才能测试此停止分支。",
+    "unknown_recoverability": "明确标为未知，可继续有界探索；不能因元数据无匹配或前几条无关而当作不可恢复。",
+    "reader_abstention": "记录剩余缺口/解释冲突；读者拒答不自动触发新预算或修改答案。"
+  },
+  "training_and_evaluation": {
+    "current16_role": "设计和开发回归案例，已经曝光；不能作为独立检验，也不能既调参数又报无偏提升。",
+    "training_target": "校准动作是否给某项需求带来可用证据，以及加入该前缀后的独立读者收益。官方支持只提供部分正例，未标注记录不自动是负例。",
+    "missing_counterfactuals": "现有轨迹只观察实际选择的动作；未选动作的收益未知，不能从旧轨迹重放宣称新策略答对。需要冻结的新前缀读取与回答。",
+    "no_self_proof": "旧LLM的closed_gap/irrelevant可用于分析或弱标签，不能同时作为训练真值和最终成功判据。",
+    "splits": "另取独立校准题和未曝光评估题，尽量按问题家族/实体或共享证据分组隔离。",
+    "primary_arms": [
+      "固定参数对照：共享已有LLM需求和检索前处理，增益头/来源适合度用固定设置；不能称为完全不调用LLM的端到端基线",
+      "LLM参数固定版：初始LLM设参数，小模型据此形成配额，之后不利用新观察重新分配；属于我们的方法",
+      "LLM参数动态版：在实际批次观察后更新参数与配额；属于我们的方法"
+    ],
+    "reference_arms": "已有固定4+4和LLM直接逐条选择保留为参考；历史QA结果若材料/提示不同不能冒充匹配对照。",
+    "static_planning": "静态版可在预测状态上依次构造有限前缀动作，得到最终配额；预测完成不得触发证据充分停止。初始实际证据不充分时，未校准低收益停止的静态版须用满可用原始预算。",
+    "metrics": ["官方QA EM/F1", "原始证据条数", "提前停止正确率", "按可达性分层的标注覆盖", "分配失误和读者错误分离", "真实LLM任务和token", "元数据曝光", "批次长度及动态重新分配的实际收益"],
+    "interpretation": "切换来源次数是行为诊断，不是优化目标；维持原来源也可能正确。"
+  },
+  "known_regression_cases": [
+    {"qid":"3ff4156642ad08a76fd1c7e83fc702f7","role":"乐队数吉他：初始MI04已有C01匹配；应让到图像rank4的两条前缀进入比较，不能被文本身份缺口阻断。2+4仅证明标注可达，尚未证明新读者回答正确。"},
+    {"qid":"ab244647b971a6d46b9b7a53de5b12e5","role":"白发球员：文字寿命需求补齐后，图像rank5候选仍有价值；不能因为前几张无关而整体降低图像来源价值。"},
+    {"qid":"35ce9f0507cb771000b13b5cf015de5d","role":"发色：保留已有2+2正确停止行为。"},
+    {"qid":"a017d0e2dd795d857d74f4117e725b4c","role":"电视角色：保留已有2+2正确停止行为。"},
+    {"qid":"5677680dd754564d48299659e62ee3de","role":"巨眼海报：保留已有2+2正确停止行为。"},
+    {"qid":"c1f13aa61f87752fa5bc6b95a9c087a9","role":"职业交集：标注最小前缀为13文本+12图像，仅用作事后可达性诊断；在线不能读取这个标签或承诺B8恢复。"},
+    {"qid":"f7739df52f119fe84b28397227f758b7","role":"Dean Devlin：标注已覆盖仍拒答；需求/读者契约风险单列，不能把所有问题归为预算分配。"},
+    {"qid":"5219198c4be50e67c67c373f1afdf797","role":"女主角：标注已覆盖但答案混合两个实体；保留候选独立记账，不把它算作纯排序失误。"}
+  ],
+  "pending_before_live_run": [
+    "实现并验证状态/预测分离、前缀成本、候选不混合和元数据不可作为事实证据的接口",
+    "冻结增益头的特征、系数来源、alpha、探索策略以及无匹配/同分处理；当前文件没有声称已找到最佳数值",
+    "准备独立校准和评估划分，或明确把当前16题上的实验标为开发回归",
+    "冻结同条件对照与调用预算，之后才开始新推理"
+  ],
+  "evidence_sources": [
+    "outputs/mmqa-metadata-expansion14-20261119/final-delivery-manifest.json",
+    "outputs/mmqa-metadata-expansion14-20261119/case-diagnostics.json",
+    "outputs/mmqa-metadata-routing-pilot-20261119/final-delivery-manifest.json",
+    "configs/mmqa-metadata-budget-v1.json"
+  ]
+}

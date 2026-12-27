@@ -1,0 +1,30 @@
+{
+  "version": "need-conditioned-acquisition-v3",
+  "status": "unfitted_experimental",
+  "exploration_weight": 0.2,
+  "scope_weight": 0.4,
+  "cross_source_weight": 0.2,
+  "rank_weight": 0.2,
+  "repeat_title_discount": 0.25,
+  "outside_binding_discount": 0.25,
+  "exposure_exponent": 0.5,
+  "cue_endpoints_per_source": 3,
+  "rank_offset": 60,
+  "affinity_values": {
+    "none": 0,
+    "auxiliary": 0.5,
+    "direct": 1
+  },
+  "text_low": 0.2,
+  "text_near": 0.95,
+  "image_similarity": 0.85,
+  "metadata_horizon": 36,
+  "coefficient_origin": "Development pilot. Conditional cached acquisition retains 0.25 floor and never changes semantic sufficiency. LLM priority values0.5/1/2 are uncalibrated ordinal factors. No annotations means exact v2 behavior.",
+  "exclusive_need_reserve_fraction": 1.0,
+  "conditional_acquisition_discount": 0.25,
+  "acquisition_priority_values": {
+    "lower": 0.5,
+    "normal": 1.0,
+    "higher": 2.0
+  }
+}

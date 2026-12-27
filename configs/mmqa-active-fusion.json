@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "active_method": "need_coverage_v1",
+  "adopted_on": "2026-11-19",
+  "authorization": "User: 好的。那么先用这个版本",
+  "entrypoint": "scripts/prepare_mmqa_active_fusion.py",
+  "parent": "outputs/mmqa-need-query-pipeline-b8-20261118",
+  "fallback": "outputs/mmqa-allocation-suitability-20261117/rankings.json",
+  "default_output": "outputs/mmqa-active-fusion-20261119",
+  "parameters": {
+    "depth": 30,
+    "constant": 60
+  },
+  "artifacts": {
+    "implementation": {
+      "path": "activeprobe/need_coverage_fusion.py",
+      "sha256": "d2c19272fe909b2d27c7f378aab9b85f0a64b66a9ca1881e26019107c9098ec6"
+    },
+    "validated_rankings": {
+      "path": "outputs/mmqa-need-coverage-fusion-20261119/rankings.json",
+      "sha256": "207f1c233f3a0bd4bc18195b29950601b32ccc25808a015c4bc61dd38985f617"
+    },
+    "validated_traces": {
+      "path": "outputs/mmqa-need-coverage-fusion-20261119/affinity-traces-no-labels.json",
+      "sha256": "eaab8cce675bfd68dc59caedca8dbfb5f78ba2027b89dff15f983180afb8eb7f"
+    }
+  },
+  "comparison_method": "frozen_need_query_rrf",
+  "allocation": "LLM per-question source-prefix quotas; one-shot and dynamic are separate experimental arms",
+  "budget_semantics": "Upper bound; do not force spending or use zero proxy gain as sufficient reason to stop",
+  "changed_queue_policy": "Rebuild previews and allocator/reader inputs. Never reuse old quotas or answer scores just by qid.",
+  "status": "Adopted for subsequent experiments; QA gain and safe stopping not validated.",
+  "allocation_controller": {
+    "name": "guarded_prefix_v1",
+    "implementation": "activeprobe/guarded_prefix_budget.py",
+    "sha256": "f98b2b9b50c238563284152b8a81478bce458e13a30cfcddb893c8779fb4d483",
+    "entrypoint": "scripts/mmqa_guarded_prefix_pilot.py",
+    "policy": "LLM proposes source quotas and the next source. Read one contiguous record and reconsider. Stop on structurally sufficient visible evidence or actual resource exhaustion. Uncalibrated low-gain requests cannot stop execution.",
+    "rank_fusion_unchanged": true,
+    "low_value_calibration_available": false,
+    "online_features": "Retain per-need routing affinities; omit saturated prefix_proxy_gain.",
+    "validation": "Unit/regression validation only; new QA and token-saving benefit not established."
+  }
+}

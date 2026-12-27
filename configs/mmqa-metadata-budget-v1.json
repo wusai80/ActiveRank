@@ -1,0 +1,15 @@
+{
+  "name": "native_title_preview_v1",
+  "raw_evidence_budget": 8,
+  "initial_raw_prefixes": {"text": 2, "image": 2},
+  "metadata_horizon_per_source": 8,
+  "max_title_characters": 160,
+  "max_displayed_matches": 3,
+  "raw_record_charge_per_metadata_item": 0,
+  "allowed_content": ["native title", "source queue", "rank", "literal title match to visible question/table", "same title as observed", "prefix cost to reach"],
+  "excluded_content": ["document body", "image pixels", "generated captions", "OCR", "gold answers", "support labels", "answer-utility scores"],
+  "reader_receives_metadata_preview": false,
+  "evidence_rule": "Metadata can route reading but cannot be cited as consumed raw evidence. Unread metadata records do not enter final reader context.",
+  "accounting": "Raw unique evidence and metadata are separate ledgers. Report metadata item counts, title characters, serialized bytes, and actual model token usage when inference runs. Metadata is not treated as zero-token or unlimited access.",
+  "retrieval_order": "Unchanged. Reading rank k still consumes the full source prefix; a title peek does not authorize skipping."
+}

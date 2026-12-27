@@ -1,0 +1,16 @@
+{
+  "status": "mechanical_prototype_unfitted_not_deployed",
+  "feature_weights": {
+    "rank_affinity": 0.3333333333333333,
+    "scope_match": 0.3333333333333333,
+    "cross_source_match": 0.3333333333333333
+  },
+  "affinity_values": {"none": 0, "auxiliary": 0.5, "direct": 1},
+  "alpha": 0.5,
+  "metadata_horizon": 8,
+  "low_gain_stop": false,
+  "coefficient_origin": "Equal feature weights and midpoint utility/ordinal mapping are explicit smoke-test settings, not learned, selected by QA, calibrated or recommended production values.",
+  "score_meaning": "Bounded ordinal routing proxy, not probability or semantic coverage. Source-specific rank calibration remains pending.",
+  "zero_proxy_policy": "Read one record from the least-deep eligible source; break ties by stable source name. No tail-uselessness inference.",
+  "scope": "One-decision kernel and frozen snapshot probes only. Does not implement counterfactual QA, static rollout, online model transport or training."
+}

@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "activeprobe"
+version = "0.1.0"
+description = "Budgeted two-round evidence inspection for MMDocRAG"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+activeprobe = "activeprobe.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["activeprobe*"]
